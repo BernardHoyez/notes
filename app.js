@@ -71,12 +71,36 @@
   }
   $("saveBtn").addEventListener("click",saveFile);
   $("folderBtn").addEventListener("click",async()=>{
-    if (!window.showDirectoryPicker) { setStatus("Choix de dossier non pris en charge par ce navigateur"); return; }
+    const button = $("folderBtn");
+    if (!window.isSecureContext) {
+      alert("Le choix de dossier nécessite une adresse HTTPS ou localhost.\n\nNe lancez pas index.html directement depuis le disque. Publiez la PWA sur GitHub Pages / Cloudflare Pages, ou utilisez un serveur local.");
+      setStatus("HTTPS ou localhost requis");
+      return;
+    }
+    if (!("showDirectoryPicker" in window)) {
+      alert("Ce navigateur ne propose pas l'accès direct aux dossiers. Utilisez la dernière version de Chrome ou Microsoft Edge sur ordinateur.\n\nVous pourrez néanmoins enregistrer vos notes avec le bouton « Enregistrer » : le navigateur téléchargera le fichier.");
+      setStatus("Accès direct indisponible — téléchargement possible");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sélection…";
     try {
       directoryHandle = await window.showDirectoryPicker({mode:"readwrite"});
+      const permission = await directoryHandle.requestPermission({mode:"readwrite"});
+      if (permission !== "granted") throw new Error("Autorisation d'écriture refusée");
       $("folderLabel").textContent = directoryHandle.name;
-      setStatus("Dossier sélectionné");
-    } catch(e) { if(e.name!=="AbortError") setStatus("Accès au dossier refusé"); }
+      setStatus("Dossier prêt pour l'enregistrement");
+    } catch(e) {
+      if(e.name !== "AbortError") {
+        setStatus("Accès au dossier refusé");
+        alert("Impossible d'accéder au dossier : " + (e.message || e.name));
+      } else {
+        setStatus("Sélection annulée");
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = "Choisir un dossier";
+    }
   });
   $("openBtn").addEventListener("click",()=>$("fileInput").click());
   $("fileInput").addEventListener("change",async e=>{

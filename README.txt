@@ -1,7 +1,7 @@
 NOTES — PWA
 
 Installation
-1. Décompresser l'archive dans un dossier de votre site web (GitHub Pages, Cloudflare Pages, serveur HTTPS).
+1. Décompresser l'archive dans un dossier de votre site web (GitHub Pages, Cloudflare Pages, serveur HTTPS). Ne pas ouvrir index.html directement depuis le disque pour utiliser le choix de dossier.
 2. Ouvrir l'URL de index.html dans Chrome ou Edge.
 3. Installer depuis le menu du navigateur ou le bouton « Installer » lorsqu'il apparaît.
 
@@ -22,3 +22,4 @@ Fonctions
 
 Sécurité / confidentialité
 Les brouillons sont conservés dans le stockage local du navigateur. Les exports sont effectués à la demande. Aucun compte, serveur applicatif ou service tiers n'est utilisé.
+\nDiagnostic du bouton « Choisir un dossier » : l'accès direct nécessite HTTPS/localhost et Chrome ou Edge récent sur ordinateur. Si l'API n'est pas disponible, l'application affiche un message et le bouton Enregistrer reste utilisable en téléchargement.\n
